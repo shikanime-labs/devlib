@@ -9,7 +9,8 @@ let
       }
       ''
         makeWrapper ${pkgs.gitlint}/bin/gitlint $out/bin/gitlint \
-          --add-flags "--contrib CC1"
+          --add-flags "--contrib CC1" \
+          --add-flags "-c title-match-regex.regex='^(?!(?:feat|fix|chore|docs|style|refactor|perf|test|revert|ci|build)(?:\([^)]*\))?!?:)[A-Z]'"
       '';
 in
 {
