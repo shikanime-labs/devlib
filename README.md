@@ -99,6 +99,16 @@ There are also preconfigured shells:
 - `devenvModules.shikanime`
 - `devenvModules.shikanime-studio`
 
+### Rust
+
+The `rust` profile vendors the crates from the `Cargo.lock` at the flake root
+for the clippy hook, so `nix flake check` runs offline. Declare native
+libraries for `-sys` crates on the hook:
+
+```nix
+git-hooks.hooks.clippy.extraPackages = [ pkgs.sqlite ];
+```
+
 ### Enabling Generators
 
 Enable module features under your shell configuration. Example enabling GitHub
