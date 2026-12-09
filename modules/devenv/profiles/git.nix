@@ -1,10 +1,7 @@
 { pkgs, ... }:
 
 let
-  gitlintRules = pkgs.runCommand "gitlint-sks-rules" { buildInputs = [ pkgs.makeWrapper ]; } ''
-    mkdir -p $out/share/gitlint
-    cp ${./gitlint_rules.py} $out/share/gitlint/gitlint_rules.py
-  '';
+  gitlint-sks = pkgs.callPackage ../../../pkgs/gitlint-sks/package.nix { };
 
   gitlint =
     pkgs.runCommand "gitlint-wrapped"
@@ -14,7 +11,7 @@ let
       }
       ''
         makeWrapper ${pkgs.gitlint}/bin/gitlint $out/bin/gitlint \
-          --add-flags "--contrib CC1 --extra-path ${gitlintRules}/share/gitlint"
+          --add-flags "--contrib CC1 --extra-path ${gitlint-sks.src}/src/gitlint_sks"
       '';
 in
 {

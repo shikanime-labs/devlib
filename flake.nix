@@ -119,7 +119,10 @@
           };
         };
 
-        perSystem = _: {
+        perSystem = { config, pkgs, ... }: {
+          packages.gitlint-sks = pkgs.callPackage ./pkgs/gitlint-sks/package.nix { };
+          checks.gitlint-sks = config.packages.gitlint-sks;
+
           devenv.shells.default = {
             imports = [
               self.devenvModules.git
