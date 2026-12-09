@@ -54,10 +54,18 @@ in
             if builtins.hasAttr cfg.git-hooks.shell config.devenv.shells then
               mapAttrs (
                 _: hook:
-                removeAttrs hook [
-                  "settings"
-                  "raw"
-                ]
+                if hook.enable then
+                  removeAttrs hook [
+                    "settings"
+                    "raw"
+                  ]
+                else
+                  mapAttrs (_: mkOptionDefault) (
+                    removeAttrs hook [
+                      "enable"
+                      "raw"
+                    ]
+                  )
               ) (config.devenv.shells.${cfg.git-hooks.shell}.git-hooks.hooks or { })
             else
               { };
