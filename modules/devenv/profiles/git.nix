@@ -1,23 +1,18 @@
-{ pkgs, lib, ... }:
+{
+  pkgs,
+  lib,
+  config,
+  ...
+}:
 
 with lib;
 
 let
-  inherit (pkgs) gitlint;
+  gitlintShikanime = pkgs.callPackage ../../../pkgs/gitlint-shikanime/package.nix { };
 
   gitlintArgs = cli.toGNUCommandLineShell { } {
-    c = [
-      "title-max-length.line-length=72"
-      "title-must-not-contain-word.words=wip"
-    ];
     contrib = "CC1";
-    extra-path = "${../../../pkgs/gitlint-shikanime/src/gitlint_shikanime}";
-    ignore-merge-commits = true;
-    ignore-fixup-commits = true;
-    ignore-squash-commits = true;
-    ignore-revert-commits = true;
-    msg-filename = true;
-    staged = true;
+    extra-path = "${gitlintShikanime.src}/src/gitlint_shikanime";
   };
 in
 {
@@ -25,7 +20,6 @@ in
 
   git-hooks.hooks.gitlint = {
     enable = true;
-    package = gitlint;
-    entry = "${gitlint}/bin/gitlint ${gitlintArgs}";
+    entry = "${config.git-hooks.hooks.gitlint.package}/bin/gitlint ${gitlintArgs} --staged --msg-filename";
   };
 }
