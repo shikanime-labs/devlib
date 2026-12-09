@@ -50,9 +50,15 @@ in
         (mkIf cfg.devenv.enable { devenv.modules = [ ../devenv/profiles/default.nix ]; })
 
         (mkIf cfg.git-hooks.enable {
-          pre-commit.settings =
+          pre-commit.settings.hooks =
             if builtins.hasAttr cfg.git-hooks.shell config.devenv.shells then
-              config.devenv.shells.${cfg.git-hooks.shell}.git-hooks
+              mapAttrs (
+                _: hook:
+                removeAttrs hook [
+                  "settings"
+                  "raw"
+                ]
+              ) (config.devenv.shells.${cfg.git-hooks.shell}.git-hooks.hooks or { })
             else
               { };
         })
