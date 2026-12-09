@@ -119,7 +119,10 @@
           };
         };
 
-        perSystem = _: {
+        perSystem = { config, pkgs, ... }: {
+          packages.gitlint-shikanime = pkgs.callPackage ./pkgs/gitlint-shikanime/package.nix { };
+          checks.gitlint-shikanime = config.packages.gitlint-shikanime;
+
           devenv.shells.default = {
             imports = [
               self.devenvModules.git
