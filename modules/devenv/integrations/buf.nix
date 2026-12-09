@@ -37,16 +37,7 @@ let
 
   templateConfigFile = yamlFormat.generate "buf.gen.yaml" template;
 
-  package =
-    pkgs.runCommand "buf-wrapped"
-      {
-        buildInputs = [ pkgs.makeWrapper ];
-        meta.mainProgram = "buf";
-      }
-      ''
-        makeWrapper ${cfg.package}/bin/buf $out/bin/buf \
-          --add-flags "--template ${templateConfigFile}"
-      '';
+  wrapped = pkgs.writeShellScriptBin "buf" "exec ${cfg.package}/bin/buf --template ${templateConfigFile} \"$@\"";
 in
 {
   options.buf = {
@@ -92,7 +83,7 @@ in
     tasks."devlib:buf:generate" = {
       description = "Run buf generate with buf.gen.yaml";
       exec = ''
-        ${getExe package} generate
+        ${getExe wrapped} generate
       '';
     };
 

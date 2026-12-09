@@ -14,20 +14,9 @@ let
 
   configFile = settingsFormat.generate "air.toml" cfg.settings;
 
-  addFlagsConfigArg = lib.optionalString (cfg.settings != { }) ''
-    --add-flags "-c ${configFile}"
-  '';
-
-  wrapped =
-    pkgs.runCommand "air-wrapped"
-      {
-        buildInputs = [ pkgs.makeWrapper ];
-        meta.mainProgram = "air";
-      }
-      ''
-        makeWrapper ${cfg.package}/bin/air $out/bin/air \
-          ${addFlagsConfigArg}
-      '';
+  wrapped = pkgs.writeShellScriptBin "air" "exec ${cfg.package}/bin/air ${
+    lib.optionalString (cfg.settings != { }) "\"-c ${configFile}\""
+  } \"$@\"";
 in
 {
   options.air = {

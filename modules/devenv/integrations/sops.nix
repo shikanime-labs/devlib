@@ -14,20 +14,9 @@ let
 
   configFile = yamlFormat.generate "sops.yaml" cfg.settings;
 
-  addFlagsConfigArg = lib.optionalString (cfg.settings != { }) ''
-    --add-flags "--config ${configFile}"
-  '';
-
-  wrapped =
-    pkgs.runCommand "sops-wrapped"
-      {
-        buildInputs = [ pkgs.makeWrapper ];
-        meta.mainProgram = "sops";
-      }
-      ''
-        makeWrapper ${cfg.package}/bin/sops $out/bin/sops \
-          ${addFlagsConfigArg}
-      '';
+  wrapped = pkgs.writeShellScriptBin "sops" "exec ${cfg.package}/bin/sops ${
+    lib.optionalString (cfg.settings != { }) "\"--config ${configFile}\""
+  } \"$@\"";
 in
 {
   options.sops = {
