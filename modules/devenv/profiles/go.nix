@@ -1,4 +1,9 @@
-{ config, pkgs, ... }:
+{
+  config,
+  pkgs,
+  lib,
+  ...
+}:
 
 let
   yamlFormat = pkgs.formats.yaml { };
@@ -59,17 +64,7 @@ let
     run.modules-download-mode = "vendor";
   };
 
-  golangciLint =
-    pkgs.runCommand "golangci-lint-wrapped"
-      {
-        buildInputs = [ pkgs.makeWrapper ];
-        meta.mainProgram = "golangci-lint";
-      }
-      ''
-        makeWrapper ${pkgs.golangci-lint}/bin/golangci-lint $out/bin/golangci-lint \
-          --prefix PATH : ${config.languages.go.package}/bin \
-          --add-flags "--config ${golangciLintConfigFile}"
-      '';
+  golangciLintArgs = lib.cli.toGNUCommandLineShell { } { config = golangciLintConfigFile; };
 in
 {
   imports = [ ./base.nix ];
@@ -84,7 +79,7 @@ in
 
     hooks.golangci-lint = {
       enable = true;
-      package = golangciLint;
+      entry = "${config.git-hooks.hooks.golangci-lint.package}/bin/golangci-lint run ${golangciLintArgs}";
     };
   };
 
