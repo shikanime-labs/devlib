@@ -119,19 +119,62 @@
           };
         };
 
-        perSystem = { config, pkgs, ... }: {
-          packages.gitlint-shikanime = pkgs.callPackage ./pkgs/gitlint-shikanime/package.nix { };
-          checks.gitlint-shikanime = config.packages.gitlint-shikanime;
-
-          devenv.shells.default = {
-            imports = [
-              self.devenvModules.git
-              self.devenvModules.nix
-              self.devenvModules.shell
-              self.devenvModules.shikanime-studio
+        perSystem =
+          {
+            config,
+            lib,
+            pkgs,
+            ...
+          }:
+          let
+            repo = builtins.head config.pre-commit.settings.rawConfig.repos;
+            hookIds = map (hook: hook.id) repo.hooks;
+            failures = lib.concatLists [
+              (lib.optional (!builtins.elem "top-level-hook" hookIds) "custom top-level hook missing")
+              (lib.optional (!builtins.elem "deadnix" hookIds) "shell-disabled hook not enabled")
+              (lib.optional (
+                !lib.hasInfix "--hidden" config.pre-commit.settings.hooks.deadnix.entry
+              ) "top-level settings ignored")
             ];
+          in
+          {
+            packages.gitlint-shikanime = pkgs.callPackage ./pkgs/gitlint-shikanime/package.nix { };
+
+            pre-commit.settings.hooks = {
+              deadnix = {
+                enable = true;
+                formatter = false;
+                settings.hidden = true;
+                stages = [ "manual" ];
+              };
+              top-level-hook = {
+                enable = true;
+                entry = "true";
+                formatter = false;
+                stages = [ "manual" ];
+              };
+            };
+
+            checks = {
+              gitlint-shikanime = config.packages.gitlint-shikanime;
+              pre-commit-settings = pkgs.runCommand "pre-commit-settings" { } (
+                lib.optionalString (failures != [ ]) ''
+                  echo '${lib.concatStringsSep "; " failures}' >&2
+                  exit 1
+                ''
+                + "touch $out"
+              );
+            };
+
+            devenv.shells.default = {
+              imports = [
+                self.devenvModules.git
+                self.devenvModules.nix
+                self.devenvModules.shell
+                self.devenvModules.shikanime-studio
+              ];
+            };
           };
-        };
 
         systems = [
           "x86_64-linux"

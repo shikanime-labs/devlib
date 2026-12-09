@@ -182,6 +182,23 @@ Example:
 }
 ```
 
+### Hook Precedence
+
+Hooks enabled in the shell are mirrored into `pre-commit.settings.hooks`, so
+`nix flake check` runs what the shell runs. Top-level definitions add to that
+mirror:
+
+- A new hook name is added as is.
+- A hook the shell leaves disabled is mirrored as defaults: enabling or
+  configuring it at the top level works, and `entry` follows its `settings`.
+- A hook the shell enables keeps the shell's values. Redefining one of its
+  attributes at the top level fails with a conflicting definition; wrap it in
+  `lib.mkForce` to change the check only.
+
+Only `hooks` is mirrored. Other `git-hooks` options (`excludes`,
+`default_stages`, …) must be repeated under `pre-commit.settings` to apply to
+the check.
+
 ## Home Manager
 
 Use Home Manager modules from `homeModules.<name>`.
