@@ -11,9 +11,45 @@ let
   cfg = config.github;
   yamlFormat = pkgs.formats.yaml { };
 
-  configFiles = mapAttrs (
-    name: workflow: yamlFormat.generate "${name}.yaml" (removeAttrs workflow [ "actions" ])
-  ) cfg.settings.workflows;
+  # Canonical workflow bodies live in shikanime-labs/template. Unpinned-main
+  # fetch is the established org pattern (cf. gitignore.templates).
+  templates = builtins.fetchTree "github:shikanime-labs/template/refs/heads/main";
+
+  canonicalWorkflows = [
+    "integration"
+    "javascript"
+    "nix"
+    "release"
+  ];
+
+  # Importing YAML is an IFD (yaml2json derivation); devenv already IFDs.
+  importYAML =
+    file:
+    builtins.fromJSON (
+      builtins.readFile (
+        pkgs.runCommand "workflow-json" { } ''
+          ${pkgs.yaml2json}/bin/yaml2json < ${file} > $out
+        ''
+      )
+    );
+
+  # Canonical workflows render the template body with the knob overrides from
+  # github.settings.workflows.<name> merged on top; anything else (skaffold)
+  # keeps generating its body straight from the attrset.
+  configFiles =
+    listToAttrs (
+      map (name: {
+        inherit name;
+        value = yamlFormat.generate "${name}.yaml" (
+          recursiveUpdate (importYAML "${templates}/.github/workflows/${name}.yaml") (
+            cfg.settings.workflows.${name} or { }
+          )
+        );
+      }) (filter (name: cfg.workflows.${name}.enable) canonicalWorkflows)
+    )
+    // mapAttrs (
+      name: workflow: yamlFormat.generate "${name}.yaml" (removeAttrs workflow [ "actions" ])
+    ) (removeAttrs cfg.settings.workflows canonicalWorkflows);
 
   zizmorConfigFile = yamlFormat.generate "zizmor.yml" {
     # TODO: Refactor file generation pipeline to avoid GitHub rate limit using

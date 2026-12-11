@@ -130,6 +130,10 @@
               self.devenvModules.shell
               self.devenvModules.shikanime-studio
             ];
+
+            # devlib ships no skaffold.yaml; the studio shell enables the
+            # workflow by default for image-building repos.
+            github.workflows.skaffold.enable = pkgs.lib.mkForce false;
           };
         };
 

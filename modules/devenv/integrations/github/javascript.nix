@@ -11,8 +11,6 @@ let
   cfg = config.github.workflows.javascript;
 
   yamlFormat = pkgs.formats.yaml { };
-
-  githubToken = "\${{ steps.createGithubAppToken.outputs.token || secrets.GITHUB_TOKEN }}";
 in
 {
   options.github.workflows.javascript = {
@@ -48,109 +46,6 @@ in
   };
 
   config = mkMerge [
-    (mkIf cfg.enable {
-      github.settings.workflows.javascript = {
-        name = "JavaScript";
-        on.workflow_call.secrets.OPERATOR_PRIVATE_KEY.required = true;
-        on.workflow_dispatch = { };
-
-        permissions.contents = "read";
-
-        jobs = {
-          build = {
-            name = "Build";
-            runs-on = "ubuntu-latest";
-            steps = [
-              {
-                continue-on-error = true;
-                id = "createGithubAppToken";
-                uses = "actions/create-github-app-token@v3";
-                "with" = {
-                  client-id = "\${{ vars.OPERATOR_APP_CLIENT_ID }}";
-                  private-key = "\${{ secrets.OPERATOR_PRIVATE_KEY }}";
-                  permission-contents = "read";
-                }
-                // cfg.settings.create-github-app-token;
-              }
-              {
-                uses = "shikanime-labs/actions/checkout@v9";
-                "with" = {
-                  github-token = githubToken;
-                }
-                // cfg.settings.checkout;
-              }
-              {
-                uses = "shikanime-labs/actions/nix/setup@v9";
-                "with" = {
-                  github-token = githubToken;
-                }
-                // cfg.settings.setup-nix;
-              }
-              (
-                {
-                  id = "direnv";
-                  uses = "shikanime-labs/actions/direnv@v9";
-                }
-                // optionalAttrs (cfg.settings.direnv != { }) { "with" = cfg.settings.direnv; }
-              )
-              (
-                {
-                  uses = "shikanime-labs/actions/pnpm/integration@v9";
-                }
-                // optionalAttrs (cfg.settings.integration != { }) { "with" = cfg.settings.integration; }
-              )
-            ];
-          };
-
-          build-workspace = {
-            name = "Build (Workspace)";
-            runs-on = "ubuntu-latest";
-            steps = [
-              {
-                continue-on-error = true;
-                id = "createGithubAppToken";
-                uses = "actions/create-github-app-token@v3";
-                "with" = {
-                  client-id = "\${{ vars.OPERATOR_APP_CLIENT_ID }}";
-                  private-key = "\${{ secrets.OPERATOR_PRIVATE_KEY }}";
-                  permission-contents = "read";
-                }
-                // cfg.settings.create-github-app-token;
-              }
-              {
-                uses = "shikanime-labs/actions/checkout@v9";
-                "with" = {
-                  github-token = githubToken;
-                }
-                // cfg.settings.checkout;
-              }
-              {
-                uses = "shikanime-labs/actions/nix/setup@v9";
-                "with" = {
-                  github-token = githubToken;
-                }
-                // cfg.settings.setup-nix;
-              }
-              (
-                {
-                  id = "direnv";
-                  uses = "shikanime-labs/actions/direnv@v9";
-                }
-                // optionalAttrs (cfg.settings.direnv != { }) { "with" = cfg.settings.direnv; }
-              )
-              {
-                uses = "shikanime-labs/actions/pnpm/integration@v9";
-                "with" = {
-                  recursive = true;
-                }
-                // cfg.settings.integration;
-              }
-            ];
-          };
-        };
-      };
-    })
-
     (mkIf (cfg.enable && config.github.workflows.integration.enable) {
       github.settings.workflows.integration = {
         jobs = {

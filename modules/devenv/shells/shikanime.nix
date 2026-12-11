@@ -15,6 +15,7 @@ in
       integration.enable = true;
       release.enable = true;
 
+      nix.enable = true;
       nix.cachix-name = cachixName;
       nix.cachix-public-key = cachixPublicKey;
 
