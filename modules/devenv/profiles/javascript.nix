@@ -1,8 +1,6 @@
 { pkgs, ... }: {
   imports = [ ./base.nix ];
 
-  github.workflows.javascript.enable = true;
-
   gitignore.templates = [ "tt:node" ];
 
   languages.javascript = {
