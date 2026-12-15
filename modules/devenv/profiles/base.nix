@@ -13,6 +13,8 @@ let
   configFile = jsonFormat.generate ".oxfmtrc.json" { printWidth = 80; };
 in
 {
+  containers = mkForce { };
+
   imports = [ ./default.nix ];
 
   git-hooks.hooks.trufflehog.enable = true;
