@@ -9,6 +9,12 @@
       };
     };
 
+    mk-shell-bin.url = "github:rrbutani/nix-mk-shell-bin";
+    nix2container = {
+      url = "github:nlewo/nix2container";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     flake-parts = {
       url = "github:hercules-ci/flake-parts";
       inputs.nixpkgs-lib.follows = "nixpkgs";
@@ -82,8 +88,6 @@
             rust = ./modules/devenv/profiles/rust.nix;
             skaffold = ./modules/devenv/profiles/skaffold.nix;
             shell = ./modules/devenv/profiles/shell.nix;
-            shikanime = ./modules/devenv/shells/shikanime.nix;
-            shikanime-studio = ./modules/devenv/shells/shikanime-studio.nix;
             texlive = ./modules/devenv/profiles/texlive.nix;
           };
 
@@ -128,7 +132,6 @@
               self.devenvModules.git
               self.devenvModules.nix
               self.devenvModules.shell
-              self.devenvModules.shikanime-studio
             ];
           };
         };
