@@ -79,7 +79,16 @@ in
 
     hooks.golangci-lint = {
       enable = true;
-      entry = "${config.git-hooks.hooks.golangci-lint.package}/bin/golangci-lint run ${golangciLintArgs}";
+      entry =
+        let
+          script = pkgs.writeShellScript "precommit-golangci-lint" ''
+            set -e
+            for dir in $(echo "$@" | xargs -n1 dirname | sort -u); do
+              ${config.git-hooks.hooks.golangci-lint.package}/bin/golangci-lint run ${golangciLintArgs} ./"$dir"
+            done
+          '';
+        in
+        builtins.toString script;
       extraPackages = [ config.languages.go.package ];
     };
   };
