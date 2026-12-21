@@ -80,6 +80,7 @@ in
     hooks.golangci-lint = {
       enable = true;
       entry = "${config.git-hooks.hooks.golangci-lint.package}/bin/golangci-lint run ${golangciLintArgs}";
+      extraPackages = [ config.languages.go.package ];
     };
   };
 
