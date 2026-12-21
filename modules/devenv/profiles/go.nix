@@ -79,6 +79,7 @@ in
 
     hooks.golangci-lint = {
       enable = true;
+      excludes = [ "^vendor/" ];
       entry =
         let
           script = pkgs.writeShellScript "precommit-golangci-lint" ''
