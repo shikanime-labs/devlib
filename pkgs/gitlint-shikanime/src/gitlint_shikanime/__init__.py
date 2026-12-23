@@ -1,6 +1,6 @@
 import re
 
-from gitlint.rules import CommitRule, RuleViolation
+from gitlint.rules import CommitMessageBody, CommitRule, LineRule, RuleViolation
 
 CONVENTIONAL_PREFIX = re.compile(r"^[a-z0-9]+(\([^)]*\))?:\s")
 IDENTITY_TRAILERS = ("signed-off-by", "co-authored-by")
@@ -94,3 +94,23 @@ class BodyNoSquashArtifacts(CommitRule):
             for line in commit.message.body
             if SQUASH_ARTIFACTS.match(line) or line.strip() == "*"
         ]
+
+
+class BodyProseLineLength(LineRule):
+    id = "SB5"
+    name = "body-prose-line-length"
+    target = CommitMessageBody
+    max_length = 80
+
+    def validate(self, line, _commit):
+        if line.lower().startswith(IDENTITY_TRAILERS):
+            return []
+        if len(line) > self.max_length:
+            return [
+                RuleViolation(
+                    self.id,
+                    f"Body prose line exceeds max length ({len(line)}>{self.max_length})",
+                    line,
+                )
+            ]
+        return []
