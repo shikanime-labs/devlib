@@ -3,6 +3,7 @@ from types import SimpleNamespace
 from gitlint_shikanime import (
     AuthorNoSelfCoAuthor,
     BodyNoSquashArtifacts,
+    BodyProseLineLength,
     BodyTrailerBlockPosition,
     BodyTrailerDedup,
     BodyTrailerShape,
@@ -103,3 +104,27 @@ def test_jj_separator_is_flagged():
 def test_lone_star_bullet_is_flagged():
     c = commit("Align the claims", "Body.\n\n*\n\nOld description.")
     assert BodyNoSquashArtifacts().validate(c) != []
+
+
+def test_81_column_prose_line_is_flagged():
+    c = commit("Align the claims", "Body.")
+    assert BodyProseLineLength().validate("x" * 81, c) != []
+
+
+def test_80_column_prose_line_passes():
+    c = commit("Align the claims", "Body.")
+    assert BodyProseLineLength().validate("x" * 80, c) == []
+
+
+def test_fleet_sign_off_line_passes():
+    c = commit("Align the claims", "Body.")
+    line = "Signed-off-by: YoRHa Operator <243783539+yorha-operator@users.noreply.github.com>"
+    assert len(line) == 81
+    assert BodyProseLineLength().validate(line, c) == []
+
+
+def test_over_80_co_author_line_passes():
+    c = commit("Align the claims", "Body.")
+    line = "Co-authored-by: YoRHa Operator <243783539+yorha-operator@users.noreply.github.com>"
+    assert len(line) == 82
+    assert BodyProseLineLength().validate(line, c) == []

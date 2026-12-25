@@ -13,6 +13,7 @@ let
   gitlintArgs = cli.toGNUCommandLineShell { } {
     contrib = "CC1";
     extra-path = "${gitlintShikanime.src}/src/gitlint_shikanime";
+    ignore = "B1";
   };
 in
 {
