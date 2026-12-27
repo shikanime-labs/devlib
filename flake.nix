@@ -70,6 +70,7 @@
           devenvModule = ./modules/devenv/profiles/default.nix;
           devenvModules = {
             default = self.devenvModule;
+            alchemy = ./modules/devenv/profiles/alchemy.nix;
             docker = ./modules/devenv/profiles/docker.nix;
             elixir = ./modules/devenv/profiles/elixir.nix;
             git = ./modules/devenv/profiles/git.nix;

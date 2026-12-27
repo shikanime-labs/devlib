@@ -80,6 +80,7 @@ generators (gitignore, GitHub workflows, …).
 
 Available profiles:
 
+- `devenvModules.alchemy`
 - `devenvModules.docker`
 - `devenvModules.elixir`
 - `devenvModules.git`
