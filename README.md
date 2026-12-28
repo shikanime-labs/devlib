@@ -86,6 +86,7 @@ Available profiles:
 - `devenvModules.git`
 - `devenvModules.go`
 - `devenvModules.javascript`
+- `devenvModules.lua`
 - `devenvModules.nix`
 - `devenvModules.ocaml`
 - `devenvModules.opentofu`

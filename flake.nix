@@ -78,6 +78,7 @@
             git = ./modules/devenv/profiles/git.nix;
             go = ./modules/devenv/profiles/go.nix;
             javascript = ./modules/devenv/profiles/javascript.nix;
+            lua = ./modules/devenv/profiles/lua.nix;
             nix = ./modules/devenv/profiles/nix.nix;
             ocaml = ./modules/devenv/profiles/ocaml.nix;
             opentofu = ./modules/devenv/profiles/opentofu.nix;
