@@ -16,7 +16,9 @@ class TitlePlainImperative(CommitRule):
     def validate(self, commit):
         title = commit.message.title
         if CONVENTIONAL_PREFIX.match(title):
-            return [RuleViolation(self.id, "Title uses a conventional-commit prefix", title)]
+            return [
+                RuleViolation(self.id, "Title uses a conventional-commit prefix", title)
+            ]
         if title and title[0].isalpha() and not title[0].isupper():
             return [RuleViolation(self.id, "Title must start capitalized", title)]
         return []
@@ -33,7 +35,9 @@ class BodyTrailerDedup(CommitRule):
             if key in IDENTITY_TRAILERS:
                 counts[key] = counts.get(key, 0) + 1
         return [
-            RuleViolation(self.id, f"Body has {count} '{key}' trailers, exactly 1 allowed", key)
+            RuleViolation(
+                self.id, f"Body has {count} '{key}' trailers, exactly 1 allowed", key
+            )
             for key, count in sorted(counts.items())
             if count > 1
         ]
@@ -46,8 +50,14 @@ class AuthorNoSelfCoAuthor(CommitRule):
     def validate(self, commit):
         author = f"{commit.author_name} <{commit.author_email}>".lower()
         for line in commit.message.body:
-            if line.lower().startswith("co-authored-by:") and line.lower().endswith(author):
-                return [RuleViolation(self.id, "Body contains a self 'Co-authored-by' trailer", line)]
+            if line.lower().startswith("co-authored-by:") and line.lower().endswith(
+                author
+            ):
+                return [
+                    RuleViolation(
+                        self.id, "Body contains a self 'Co-authored-by' trailer", line
+                    )
+                ]
         return []
 
 
@@ -59,7 +69,8 @@ class BodyTrailerShape(CommitRule):
         return [
             RuleViolation(self.id, "Identity trailer is not 'Key: Name <email>'", line)
             for line in commit.message.body
-            if line.lower().startswith(IDENTITY_TRAILERS) and not TRAILER_SHAPE.match(line)
+            if line.lower().startswith(IDENTITY_TRAILERS)
+            and not TRAILER_SHAPE.match(line)
         ]
 
 

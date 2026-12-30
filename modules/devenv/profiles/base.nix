@@ -30,40 +30,68 @@ in
       programs = {
         autocorrect.enable = true;
         oxfmt.enable = true;
+        ruff-format.enable = true;
         rumdl-check.enable = true;
         xmllint.enable = true;
       };
       settings = {
-        formatter."dyff-json" = {
-          command = getExe pkgs.dyff;
-          options = [
-            "json"
-            "--restructure"
-            "--in-place"
-          ];
-          includes = [ "*.json" ];
-        };
+        formatter = {
+          dotenv-linter = {
+            command = pkgs.dotenv-linter;
+            includes = [ "*.env" ];
+            options = [
+              "fix"
+              "--no-backup"
+            ]
+            ++
+              concatMap
+                (check: [
+                  "--ignore-checks"
+                  check
+                ])
+                [
+                  "DuplicatedKey"
+                  "IncorrectDelimiter"
+                  "KeyWithoutValue"
+                  "LeadingCharacter"
+                  "LowercaseKey"
+                  "QuoteCharacter"
+                  "SpaceCharacter"
+                  "SubstitutionKey"
+                  "TrailingWhitespace"
+                  "UnorderedKey"
+                  "ValueWithoutQuotes"
+                ];
+          };
+          oxfmt = {
+            excludes = [ "*.md" ];
+            includes = [ "*.toml" ];
+            options = [
+              "--config"
+              (toString configFile)
+            ];
+          };
+          text-spacing = {
+            command = pkgs.writers.writePython3Bin "text-spacing" { } ''
+              import sys
 
-        formatter."dyff-yaml" = {
-          command = getExe pkgs.dyff;
-          options = [
-            "yaml"
-            "--restructure"
-            "--in-place"
-          ];
-          includes = [
-            "*.yaml"
-            "*.yml"
-          ];
-        };
-
-        formatter.oxfmt = {
-          excludes = [ "*.md" ];
-          includes = [ "*.toml" ];
-          options = [
-            "--config"
-            (toString configFile)
-          ];
+              for path in sys.argv[1:]:
+                  text = open(path, newline="").read()
+                  lines = [line.rstrip() for line in text.split("\n")]
+                  out = "\n".join(lines).rstrip("\n") + "\n" if text else ""
+                  if out != text:
+                      open(path, "w", newline="").write(out)
+            '';
+            includes = [
+              "*.cfg"
+              "*.conf"
+              "*.config"
+              "*.editorconfig"
+              "*.ini"
+              "*.j2"
+              "*CODEOWNERS"
+            ];
+          };
         };
         global.excludes = [
           ".devenv/*"
@@ -75,7 +103,6 @@ in
           "*.ico"
           "*.jpg"
           "*.png"
-          "*.svg"
           "*.txt"
           "*.webp"
         ];

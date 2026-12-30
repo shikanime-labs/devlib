@@ -14,7 +14,8 @@
       import sys
 
       for path in sys.argv[1:]:
-          lines = open(path).read().split("\n")
+          text = open(path).read()
+          lines = text.split("\n")
           out = []
           for i, line in enumerate(lines):
               out.append(line)
@@ -25,7 +26,8 @@
                   out.append("")
               elif line.startswith("with ") and line.endswith(";") and nxt == "let":
                   out.append("")
-          open(path, "w").write("\n".join(out))
+          if "\n".join(out) != text:
+              open(path, "w").write("\n".join(out))
     '';
     includes = [ "*.nix" ];
   };
