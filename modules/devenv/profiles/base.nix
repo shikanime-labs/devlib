@@ -30,35 +30,11 @@ in
       programs = {
         autocorrect.enable = true;
         oxfmt.enable = true;
+        ruff-format.enable = true;
         rumdl-check.enable = true;
         xmllint.enable = true;
       };
       settings = {
-        formatter."dyff-json" = {
-          command = getExe pkgs.dyff;
-          options = [
-            "json"
-            "--restructure"
-            "--in-place"
-          ];
-          excludes = [ "*.enc.*" ];
-          includes = [ "*.json" ];
-        };
-
-        formatter."dyff-yaml" = {
-          command = getExe pkgs.dyff;
-          options = [
-            "yaml"
-            "--restructure"
-            "--in-place"
-          ];
-          excludes = [ "*.enc.*" ];
-          includes = [
-            "*.yaml"
-            "*.yml"
-          ];
-        };
-
         formatter.oxfmt = {
           excludes = [ "*.md" ];
           includes = [ "*.toml" ];
@@ -77,7 +53,6 @@ in
           "*.ico"
           "*.jpg"
           "*.png"
-          "*.svg"
           "*.txt"
           "*.webp"
         ];

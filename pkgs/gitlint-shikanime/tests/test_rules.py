@@ -39,14 +39,20 @@ def test_repeated_related_lines_are_not_flagged():
 
 
 def test_duplicated_sign_off_is_flagged():
-    c = commit("Align the claims", "Body.\n\nSigned-off-by: A <a@e.studio>\nSigned-off-by: B <b@e.studio>")
+    c = commit(
+        "Align the claims",
+        "Body.\n\nSigned-off-by: A <a@e.studio>\nSigned-off-by: B <b@e.studio>",
+    )
     violations = BodyTrailerDedup().validate(c)
     assert len(violations) == 1
     assert "signed-off-by" in violations[0].message
 
 
 def test_duplicated_co_author_is_flagged():
-    c = commit("Align the claims", "Body.\n\nCo-authored-by: X <x@e.studio>\nCo-authored-by: Y <y@e.studio>")
+    c = commit(
+        "Align the claims",
+        "Body.\n\nCo-authored-by: X <x@e.studio>\nCo-authored-by: Y <y@e.studio>",
+    )
     violations = BodyTrailerDedup().validate(c)
     assert len(violations) == 1
     assert "co-authored-by" in violations[0].message
@@ -86,7 +92,10 @@ def test_wellformed_trailer_shape_passes():
 
 
 def test_prose_after_trailer_is_flagged():
-    c = commit("Align the claims", "Body.\n\nSigned-off-by: A <a@e.studio>\nTrailing notes here.")
+    c = commit(
+        "Align the claims",
+        "Body.\n\nSigned-off-by: A <a@e.studio>\nTrailing notes here.",
+    )
     assert BodyTrailerBlockPosition().validate(c) != []
 
 
