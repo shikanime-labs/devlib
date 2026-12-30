@@ -5,7 +5,6 @@
 
   languages.javascript = {
     enable = true;
-    corepack.enable = true;
     package = pkgs.nodejs;
     pnpm = {
       enable = true;
