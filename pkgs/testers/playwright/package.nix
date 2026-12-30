@@ -40,7 +40,7 @@ stdenvNoCC.mkDerivation (
       runHook preBuild
       modules=${playwright-test}/lib/node_modules
       for package in @playwright/test playwright playwright-core; do
-        find . -type d -path "*/node_modules/$package" -prune -print0 |
+        find . -path "*/node_modules/$package" -prune -print0 |
           while IFS= read -r -d "" installed; do
             rm -r "$installed"
             ln -s "$modules/$package" "$installed"

@@ -5,6 +5,7 @@
   lib,
   stdenvNoCC,
   writeShellApplication,
+  yq-go,
 }:
 
 let
@@ -59,9 +60,10 @@ let
     runtimeInputs = [
       kubeconform
       kustomize
+      yq-go
     ];
     text = ''
-      if grep -q '^kind: Component$' "$1"; then
+      if [ "$(yq .kind "$1")" = Component ]; then
         exit
       fi
       dir="$(dirname "$1")"
@@ -78,7 +80,7 @@ stdenvNoCC.mkDerivation {
   inherit name src;
   buildPhase = ''
     runHook preBuild
-    find . -name kustomization.yaml ${
+    find . '(' -name kustomization.yaml -o -name kustomization.yml -o -name Kustomization ')' ${
       lib.concatMapStringsSep " " (path: "-not -path ${lib.escapeShellArg "./${path}"}") excludes
     } -print0 >"$TMPDIR/kustomizations"
     if [ ! -s "$TMPDIR/kustomizations" ]; then
