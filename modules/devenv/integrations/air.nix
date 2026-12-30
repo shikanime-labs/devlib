@@ -15,7 +15,7 @@ let
   configFile = settingsFormat.generate "air.toml" cfg.settings;
 
   wrapped = pkgs.writeShellScriptBin "air" "exec ${cfg.package}/bin/air ${
-    lib.optionalString (cfg.settings != { }) "\"-c ${configFile}\""
+    lib.optionalString (cfg.settings != { }) "-c ${configFile}"
   } \"$@\"";
 in
 {
