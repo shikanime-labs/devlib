@@ -21,7 +21,7 @@ let
           settings.creation_rules = [
             {
               age = "@recipient@";
-              path_regex = "secrets/host.enc.yaml";
+              path_regex = "secrets/host.enc.*";
             }
           ];
         };
@@ -51,7 +51,14 @@ runCommand "sops-check"
     printf 'nested:\n  token: a\n' > secrets/host.enc.yaml
     sops encrypt --in-place secrets/host.enc.yaml
     sops set secrets/host.enc.yaml '["name"]' '"b"'
+    printf 'token=a\n\n\nclient-secret=b' > secrets/host.enc.env
+    printf 'name =\n[nested]\ntoken = a\n' > secrets/host.enc.ini
+    sops encrypt --in-place secrets/host.enc.env
+    sops encrypt --in-place secrets/host.enc.ini
     treefmt --ci secrets/host.enc.yaml
-    sops decrypt secrets/host.enc.yaml > /dev/null
+    treefmt --no-cache secrets
+    for file in secrets/*; do
+      sops decrypt "$file" > /dev/null
+    done
     touch $out
   ''
