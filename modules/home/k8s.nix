@@ -16,7 +16,6 @@ in
       pkgs.kustomize
       pkgs.skaffold
     ];
-
     sessionVariables.SKAFFOLD_CONFIG = "${configDir}/config";
   };
 }

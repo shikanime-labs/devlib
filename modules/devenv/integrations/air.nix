@@ -1,7 +1,7 @@
 {
-  pkgs,
-  lib,
   config,
+  lib,
+  pkgs,
   ...
 }:
 
@@ -19,40 +19,22 @@ let
   } \"$@\"";
 in
 {
+  config = mkIf cfg.enable { packages = [ wrapped ]; };
   options.air = {
     enable = mkEnableOption "Air live reload for Go applications";
-
     package = mkOption {
-      type = types.package;
       default = pkgs.air;
       defaultText = literalExpression "pkgs.air";
       description = ''
         The Air package to use.
       '';
+      type = types.package;
     };
-
     settings = mkOption {
-      type = types.submodule {
-        freeformType = settingsFormat.type;
-
-        options = {
-          tmp_dir = mkOption {
-            type = types.str;
-            readOnly = true;
-            default = config.env.DEVENV_STATE + "/air/tmp";
-            description = ''
-              The directory to store temporary files.
-            '';
-          };
-        };
-      };
-
       default = { };
-
       description = ''
         Air configuration settings.
       '';
-
       example = literalExpression ''
         {
           root = ".";
@@ -76,8 +58,17 @@ in
           };
         }
       '';
+      type = types.submodule {
+        freeformType = settingsFormat.type;
+        options.tmp_dir = mkOption {
+          default = config.env.DEVENV_STATE + "/air/tmp";
+          description = ''
+            The directory to store temporary files.
+          '';
+          readOnly = true;
+          type = types.str;
+        };
+      };
     };
   };
-
-  config = mkIf cfg.enable { packages = [ wrapped ]; };
 }

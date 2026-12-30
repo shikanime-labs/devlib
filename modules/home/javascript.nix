@@ -13,17 +13,17 @@ let
       "${config.xdg.configHome}/npm";
 in
 {
-  home.packages = [
-    pkgs.typescript-language-server
-    pkgs.nodejs
-    pkgs.vscode-langservers-extracted
-  ];
-
-  home.sessionVariables = {
-    NPM_CONFIG_CACHE = cacheDir;
-    NPM_CONFIG_USERCONFIG = configDir;
+  home = {
+    packages = [
+      pkgs.typescript-language-server
+      pkgs.nodejs
+      pkgs.vscode-langservers-extracted
+    ];
+    sessionVariables = {
+      NPM_CONFIG_CACHE = cacheDir;
+      NPM_CONFIG_USERCONFIG = configDir;
+    };
   };
-
   programs.nushell.extraConfig = ''
     source ${pkgs.nu_scripts}/share/nu_scripts/custom-completions/auto-generate/completions/node.nu
   '';

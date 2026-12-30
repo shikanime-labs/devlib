@@ -17,7 +17,7 @@ developer experience using `devenv`, `git-hooks`, and `treefmt`.
 - Body with labels: `Design:`, `Related:`, `Closes #`
 - Nix: dotted assignment (`a.b.c = v;`) for a single leaf under a shared
   parent key; a record literal once two or more keys share the parent, keys
-  sorted
+  sorted with `imports` first. `nix fmt` applies this through Pedantix
 - Keep Markdown lines wrapped at 80 columns and run `nix fmt` before shipping
 - Bot PRs: the reviewer takes the lead — the bot author never acts on
   review comments, so apply the verdict at review time (merge clean PRs,
