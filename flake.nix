@@ -108,12 +108,19 @@
           };
         };
         perSystem = { config, pkgs, ... }: {
-          checks.gitlint-shikanime = config.packages.gitlint-shikanime;
+          checks = {
+            gitlint-shikanime = config.packages.gitlint-shikanime;
+          }
+          // import ./pkgs/testers/tests.nix {
+            inherit pkgs;
+            inherit (config.legacyPackages) testers;
+          };
           devenv.shells.default.imports = [
             self.devenvModules.git
             self.devenvModules.nix
             self.devenvModules.shell
           ];
+          legacyPackages.testers = pkgs.callPackage ./pkgs/testers { };
           packages.gitlint-shikanime = pkgs.callPackage ./pkgs/gitlint-shikanime/package.nix { };
         };
         systems = [

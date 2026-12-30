@@ -15,6 +15,8 @@ This flake exports:
   `devenv.shell` (nix, javascript, rust, …)
 - `homeModule` and `homeModules.<name>`: Home Manager modules for tooling and
   shell config
+- `legacyPackages.<system>.testers`: functions that return flake checks, such as
+  Kubeconform and Playwright
 - `flakeModule`: a flake-parts module that can expose `treefmt` and `pre-commit`
   from a chosen `devenv.shell`
 
@@ -200,6 +202,68 @@ mirror:
 Only `hooks` is mirrored. Other `git-hooks` options (`excludes`,
 `default_stages`, …) must be repeated under `pre-commit.settings` to apply to
 the check.
+
+## Testers
+
+`legacyPackages.<system>.testers` holds functions that return a flake check, for
+tools that need more than one command to run without network. They complement
+`pkgs.testers` of nixpkgs, which already has `runNixOSTest`, `lycheeLinkCheck`,
+`shellcheck` and others.
+
+```nix
+perSystem = { inputs', ... }: let
+  inherit (inputs'.devlib.legacyPackages) testers;
+in {
+  checks = {
+    kubeconform = testers.kubeconform { src = ./.; };
+    playwright = testers.playwright { src = ./.; };
+  };
+};
+```
+
+### `testers.kubeconform`
+
+Builds every kustomization under `src`, and validates the result strictly
+against pinned schemas of Kubernetes and of the
+[CRDs catalog](https://github.com/datreeio/CRDs-catalog).
+
+- `excludes`: paths to leave out, as `find -path` patterns, such as
+  `"*/kubevirt/*"`. Kustomizations that load a URL need this.
+- `ignoreMissingSchemas`: accept resources without a schema. Defaults to `true`.
+- `schemaLocations`: more schemas, looked up first.
+
+### `testers.playwright`
+
+Runs `playwright test` with the browsers and the Playwright release of nixpkgs,
+which replaces the release in `node_modules`. Other arguments go to
+`mkDerivation`.
+
+- `browsers`: browsers besides headless Chromium, such as
+  `{ withFirefox = true; }`.
+- `fonts`: fonts the browsers can use. Defaults to Liberation.
+- `playwrightFlags`: arguments of `playwright test`.
+- `testRoot`: folder of the Playwright configuration, for a monorepo.
+
+A pnpm project also passes its dependencies:
+
+```nix
+testers.playwright {
+  nativeBuildInputs = [
+    pkgs.pnpm_10
+    pkgs.pnpmConfigHook
+  ];
+  pnpmDeps = pkgs.fetchPnpmDeps {
+    inherit src;
+    fetcherVersion = 5;
+    hash = "";
+    pname = "website";
+    pnpm = pkgs.pnpm_10;
+    version = "0";
+  };
+  inherit src;
+  testRoot = "apps/docs";
+}
+```
 
 ## Home Manager
 
