@@ -41,6 +41,7 @@ in
             "--restructure"
             "--in-place"
           ];
+          excludes = [ "*.enc.*" ];
           includes = [ "*.json" ];
         };
 
@@ -51,6 +52,7 @@ in
             "--restructure"
             "--in-place"
           ];
+          excludes = [ "*.enc.*" ];
           includes = [
             "*.yaml"
             "*.yml"

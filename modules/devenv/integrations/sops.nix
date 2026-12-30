@@ -12,11 +12,13 @@ let
 
   yamlFormat = pkgs.formats.yaml { };
 
-  configFile = yamlFormat.generate "sops.yaml" cfg.settings;
-
-  wrapped = pkgs.writeShellScriptBin "sops" "exec ${cfg.package}/bin/sops ${
-    lib.optionalString (cfg.settings != { }) "\"--config ${configFile}\""
-  } \"$@\"";
+  mkIndentOption =
+    store:
+    mkOption {
+      type = types.int;
+      default = 2;
+      description = "Indentation of the ${store} files SOPS writes, equal to the formatter's";
+    };
 in
 {
   options.sops = {
@@ -29,11 +31,22 @@ in
     };
 
     settings = mkOption {
-      type = types.submodule { freeformType = yamlFormat.type; };
+      type = types.submodule {
+        freeformType = yamlFormat.type;
+        options.stores = {
+          json.indent = mkIndentOption "JSON";
+          json_binary.indent = mkIndentOption "binary";
+          yaml.indent = mkIndentOption "YAML";
+        };
+      };
       default = { };
-      description = "SOPS YAML configuration passed via --config";
+      description = "SOPS YAML configuration passed via SOPS_CONFIG";
     };
   };
 
-  config = mkIf cfg.enable { packages = [ wrapped ]; };
+  config = mkIf cfg.enable {
+    env.SOPS_CONFIG = yamlFormat.generate "sops.yaml" cfg.settings;
+
+    packages = [ cfg.package ];
+  };
 }
