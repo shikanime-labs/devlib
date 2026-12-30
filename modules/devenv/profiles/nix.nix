@@ -32,24 +32,32 @@ in
     };
     settings.formatter = {
       nix-spacing = {
-        command = pkgs.writers.writePython3Bin "nix-spacing" { } ''
-          import sys
+        command = pkgs.writers.writeRustBin "nix-spacing" { } ''
+          use std::{env, fs, io};
 
-          for path in sys.argv[1:]:
-              text = open(path).read()
-              lines = text.split("\n")
-              out = []
-              for i, line in enumerate(lines):
-                  out.append(line)
-                  nxt = lines[i + 1] if i + 1 < len(lines) else ""
-                  if not line or line[0].isspace() or not nxt.strip():
-                      continue
-                  if line.endswith(":"):
-                      out.append("")
-                  elif line.startswith("with ") and line.endswith(";") and nxt == "let":
-                      out.append("")
-              if "\n".join(out) != text:
-                  open(path, "w").write("\n".join(out))
+          fn main() -> io::Result<()> {
+              for path in env::args().skip(1) {
+                  let text = fs::read_to_string(&path)?;
+                  let lines: Vec<&str> = text.split('\n').collect();
+                  let mut out = Vec::new();
+                  for (i, line) in lines.iter().enumerate() {
+                      out.push(*line);
+                      let next = lines.get(i + 1).copied().unwrap_or_default();
+                      if line.starts_with(char::is_whitespace) || next.trim().is_empty() {
+                          continue;
+                      }
+                      let before_let = line.starts_with("with ") && line.ends_with(';') && next == "let";
+                      if line.ends_with(':') || before_let {
+                          out.push("");
+                      }
+                  }
+                  let out = out.join("\n");
+                  if out != text {
+                      fs::write(&path, out)?;
+                  }
+              }
+              Ok(())
+          }
         '';
         includes = [ "*.nix" ];
       };
