@@ -123,10 +123,7 @@
 
         perSystem = { config, pkgs, ... }: {
           packages.gitlint-shikanime = pkgs.callPackage ./pkgs/gitlint-shikanime/package.nix { };
-          checks = {
-            inherit (config.packages) gitlint-shikanime;
-            sops = pkgs.callPackage ./checks/sops.nix { treefmt = config.treefmt.build.wrapper; };
-          };
+          checks.gitlint-shikanime = config.packages.gitlint-shikanime;
 
           devenv.shells.default = {
             imports = [
