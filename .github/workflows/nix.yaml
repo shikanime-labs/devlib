@@ -43,7 +43,7 @@ jobs:
           private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
       - uses: shikanime-labs/actions/nix/setup@eafde1aca18b2d47465b8b26cac718809bcc14b2 # v10.0.1
         with:
-          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          cachix-auth-token: ${{ github.event_name != 'pull_request' && secrets.CACHIX_AUTH_TOKEN || '' }}
           cachix-name: ${{ inputs['cachix-name'] }}
           github-token: ${{ steps.createGithubAppToken.outputs.token || secrets.GITHUB_TOKEN }}
       - uses: shikanime-labs/actions/checkout@eafde1aca18b2d47465b8b26cac718809bcc14b2 # v10.0.1
@@ -79,7 +79,7 @@ jobs:
           private-key: ${{ secrets.OPERATOR_PRIVATE_KEY }}
       - uses: shikanime-labs/actions/nix/setup@eafde1aca18b2d47465b8b26cac718809bcc14b2 # v10.0.1
         with:
-          cachix-auth-token: ${{ secrets.CACHIX_AUTH_TOKEN }}
+          cachix-auth-token: ${{ github.event_name != 'pull_request' && secrets.CACHIX_AUTH_TOKEN || '' }}
           cachix-name: ${{ inputs['cachix-name'] }}
           github-token: ${{ steps.createGithubAppToken.outputs.token || secrets.GITHUB_TOKEN }}
       - uses: shikanime-labs/actions/checkout@eafde1aca18b2d47465b8b26cac718809bcc14b2 # v10.0.1
