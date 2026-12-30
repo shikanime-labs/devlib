@@ -33,8 +33,9 @@ and waiting (AGENTS.md, #464).
 
 ## Branch Protection
 
-`main` requires one approving review from a code owner, signed commits, a
-linear history, and squash or rebase merges (the "Landing protections" and
-"Main branch protections" rulesets). Branch names must match
+`main` takes changes through a pull request with green checks and the merge
+queue, signed commits, a linear history, and squash merges (the "Auto-merge
+gates", "Landing protections" and "Main branch protections" rulesets). No
+approval is required. Branch names must match
 `(feat|fix|chore|docs|refactor|test|ci|build|perf|renovate)/<slug>` or
 `release-X.Y`.

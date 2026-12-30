@@ -11,6 +11,16 @@ developer experience using `devenv`, `git-hooks`, and `treefmt`.
 - `modules/` — Nix module definitions (devenv profiles, home-manager modules)
 - `README.md` — Documentation and quick start guide
 
+## Skills
+
+How to do the work in this repository is in `.agents/skills/`. Claude Code finds
+the same files through the `.claude/skills` link. Load `devlib-change` first.
+
+Workflows that are the same in every repository, such as commits, pull requests
+and reviews, are in `shikanime-labs/skills`. When you learn something that the
+next person or agent needs here, add it to the matching skill in the same pull
+request.
+
 ## Commit Style
 
 - Plain-text capitalized title, no conventional-commit prefix
@@ -25,10 +35,10 @@ developer experience using `devenv`, `git-hooks`, and `treefmt`.
 
 ## Protect `main`
 
-- Require 1 approving review
-- Require linear history (no merge commits)
-- Require signed commits
-- Squash+rebase merge only
+- Pull request, green checks and the merge queue; no approval needed
+- Linear history (no merge commits)
+- Signed commits
+- Squash merge only
 
 _Licensed under Apache-2.0. Test modules with `nix flake check` before
 submitting. Maintain backward compatibility with existing consumer flakes_
