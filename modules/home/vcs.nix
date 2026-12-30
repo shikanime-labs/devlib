@@ -4,6 +4,5 @@
     tea
     glab
   ];
-
   programs.gh.enable = true;
 }

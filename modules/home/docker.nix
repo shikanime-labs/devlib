@@ -20,7 +20,6 @@ in
     pkgs.docker-compose-language-service
     pkgs.dockerfile-language-server
   ];
-
   programs = {
     docker-cli = {
       inherit configDir;
@@ -33,7 +32,6 @@ in
         "us.gcr.io" = { };
       };
     };
-
     nushell.extraConfig = ''
       use ${pkgs.nu_scripts}/share/nu_scripts/modules/docker *
     '';

@@ -1,8 +1,6 @@
 { pkgs, ... }: {
   imports = [ ./base.nix ];
-
   gitignore.templates = [ "tt:node" ];
-
   languages.javascript = {
     enable = true;
     package = pkgs.nodejs;
@@ -11,6 +9,5 @@
       install.enable = true;
     };
   };
-
   treefmt.config.settings.global.excludes = [ "node_modules/*" ];
 }

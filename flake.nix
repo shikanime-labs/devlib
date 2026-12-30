@@ -1,6 +1,5 @@
 {
   description = "Development modules for devenv, Home Manager and flake-parts";
-
   inputs = {
     devenv = {
       inputs = {
@@ -10,25 +9,20 @@
       };
       url = "github:cachix/devenv";
     };
-
     flake-parts = {
       inputs.nixpkgs-lib.follows = "nixpkgs";
       url = "github:hercules-ci/flake-parts";
     };
-
     git-hooks = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:cachix/git-hooks.nix";
     };
-
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";
-
     treefmt-nix = {
       inputs.nixpkgs.follows = "nixpkgs";
       url = "github:numtide/treefmt-nix";
     };
   };
-
   nixConfig = {
     extra-substituters = [
       "https://cachix.cachix.org"
@@ -43,14 +37,13 @@
       "shikanime-studio.cachix.org-1:KxV6aDFU81wzoR9u6pF1uq0dQbUuKbodOSP8/EJHXO0="
     ];
   };
-
   outputs =
     inputs@{
       devenv,
       flake-parts,
       git-hooks,
-      treefmt-nix,
       self,
+      treefmt-nix,
       ...
     }:
     flake-parts.lib.mkFlake { inherit inputs; } (
@@ -67,12 +60,11 @@
           git-hooks.flakeModule
           treefmt-nix.flakeModule
         ];
-
         flake = {
           devenvModule = ./modules/devenv/profiles/default.nix;
           devenvModules = {
-            default = self.devenvModule;
             alchemy = ./modules/devenv/profiles/alchemy.nix;
+            default = self.devenvModule;
             docker = ./modules/devenv/profiles/docker.nix;
             elixir = ./modules/devenv/profiles/elixir.nix;
             git = ./modules/devenv/profiles/git.nix;
@@ -84,11 +76,15 @@
             opentofu = ./modules/devenv/profiles/opentofu.nix;
             python = ./modules/devenv/profiles/python.nix;
             rust = ./modules/devenv/profiles/rust.nix;
-            skaffold = ./modules/devenv/profiles/skaffold.nix;
             shell = ./modules/devenv/profiles/shell.nix;
+            skaffold = ./modules/devenv/profiles/skaffold.nix;
             texlive = ./modules/devenv/profiles/texlive.nix;
           };
-
+          flakeModule = defaultFlakeModule;
+          flakeModules = {
+            default = defaultFlakeModule;
+            treefmt = treefmtFlakeModule;
+          };
           homeModule = ./modules/home/default.nix;
           homeModules = {
             default = self.homeModule;
@@ -106,34 +102,23 @@
             vcs = ./modules/home/vcs.nix;
             yaml = ./modules/home/formats.nix;
           };
-
-          flakeModule = defaultFlakeModule;
-          flakeModules = {
-            default = defaultFlakeModule;
-            treefmt = treefmtFlakeModule;
-          };
-
-          templates = {
-            default = {
-              path = ./templates/default;
-              description = "A simple direnv with remote flake";
-            };
+          templates.default = {
+            description = "A simple direnv with remote flake";
+            path = ./templates/default;
           };
         };
-
         perSystem = { config, pkgs, ... }: {
-          packages.gitlint-shikanime = pkgs.callPackage ./pkgs/gitlint-shikanime/package.nix { };
-          checks.gitlint-shikanime = config.packages.gitlint-shikanime;
-
-          devenv.shells.default = {
-            imports = [
-              self.devenvModules.git
-              self.devenvModules.nix
-              self.devenvModules.shell
-            ];
+          checks = { inherit (config.packages) gitlint-shikanime nix-structure; };
+          devenv.shells.default.imports = [
+            self.devenvModules.git
+            self.devenvModules.nix
+            self.devenvModules.shell
+          ];
+          packages = {
+            gitlint-shikanime = pkgs.callPackage ./pkgs/gitlint-shikanime/package.nix { };
+            nix-structure = pkgs.callPackage ./pkgs/nix-structure/package.nix { };
           };
         };
-
         systems = [
           "x86_64-linux"
           "aarch64-linux"

@@ -1,7 +1,7 @@
 {
-  pkgs,
-  lib,
   config,
+  lib,
+  pkgs,
   ...
 }:
 
@@ -40,20 +40,27 @@ let
   wrapped = pkgs.writeShellScriptBin "buf" "exec ${cfg.package}/bin/buf --template ${templateConfigFile} \"$@\"";
 in
 {
+  config = mkIf cfg.enable {
+    packages = [ cfg.package ];
+    tasks."devlib:buf:generate" = {
+      description = "Run buf generate with buf.gen.yaml";
+      exec = ''
+        ${getExe wrapped} generate
+      '';
+    };
+    treefmt.config.programs.buf.enable = mkDefault true;
+  };
   options.buf = {
     enable = mkEnableOption "Buf configuration generator";
-
     package = mkOption {
-      type = types.package;
       default = pkgs.buf;
       description = "Buf CLI package to expose in the dev shell";
+      type = types.package;
     };
-
     template = mkOption {
-      type = types.submodule { freeformType = yamlFormat.type; };
       default = {
-        version = "v2";
         plugins = [ ];
+        version = "v2";
       };
       description = "Contents of buf.gen.yaml";
       example = literalExpression ''
@@ -74,19 +81,7 @@ in
           ];
         }
       '';
+      type = types.submodule { freeformType = yamlFormat.type; };
     };
-  };
-
-  config = mkIf cfg.enable {
-    packages = [ cfg.package ];
-
-    tasks."devlib:buf:generate" = {
-      description = "Run buf generate with buf.gen.yaml";
-      exec = ''
-        ${getExe wrapped} generate
-      '';
-    };
-
-    treefmt.config.programs.buf.enable = mkDefault true;
   };
 }

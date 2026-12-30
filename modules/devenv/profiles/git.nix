@@ -1,7 +1,7 @@
 {
-  pkgs,
-  lib,
   config,
+  lib,
+  pkgs,
   ...
 }:
 
@@ -17,7 +17,6 @@ let
 in
 {
   imports = [ ./base.nix ];
-
   git-hooks.hooks.gitlint = {
     enable = true;
     entry = "${config.git-hooks.hooks.gitlint.package}/bin/gitlint ${gitlintArgs} --staged --msg-filename";

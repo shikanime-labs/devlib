@@ -13,19 +13,21 @@ let
   configFile = jsonFormat.generate ".oxfmtrc.json" { printWidth = 80; };
 in
 {
-  containers = mkForce { };
-
   imports = [ ./default.nix ];
-
+  containers = mkForce { };
   git-hooks.hooks.trufflehog.enable = true;
-
   gitignore = {
-    enable = true;
     content = [ ".pre-commit-config.yaml" ];
-  };
-
-  treefmt = {
     enable = true;
+  };
+  # Formatter rewrites and the pre-commit run mutate the working copy
+  # concurrently during cold shell entry, so pre-commit's dirty-tree check
+  # blames whichever hook reports first. Serialize formatters ahead of the
+  # hook runner to make the diff window deterministic.
+  tasks."devenv:git-hooks:run".after = mkIf (config.treefmt.enable && config.git-hooks.enable) [
+    "devenv:treefmt:run"
+  ];
+  treefmt = {
     config = {
       programs = {
         autocorrect.enable = true;
@@ -108,13 +110,6 @@ in
         ];
       };
     };
+    enable = true;
   };
-
-  # Formatter rewrites and the pre-commit run mutate the working copy
-  # concurrently during cold shell entry, so pre-commit's dirty-tree check
-  # blames whichever hook reports first. Serialize formatters ahead of the
-  # hook runner to make the diff window deterministic.
-  tasks."devenv:git-hooks:run".after = mkIf (config.treefmt.enable && config.git-hooks.enable) [
-    "devenv:treefmt:run"
-  ];
 }
