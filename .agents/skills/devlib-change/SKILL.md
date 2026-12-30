@@ -10,13 +10,13 @@ metadata:
     tags: [nix, devenv, treefmt, git-hooks, devlib]
 ---
 
-# Change Devlib Safely
+# Change This Repo Safely
 
 Devlib gives every other repository its dev shell, formatters, commit hooks and
 sops rules. A change here can reformat or break all of them. It reaches them
-only when each one raises its `devlib` input.
+only when each one raises its `devlib` input. Follow the steps in order.
 
-## Where things are
+## 1. Find the skill or the file
 
 | Concern | File |
 | --- | --- |
@@ -27,70 +27,85 @@ only when each one raises its `devlib` input.
 | Home Manager modules | `modules/home/` |
 | Own packages | `pkgs/` |
 
-## Rules
+## 2. Look before editing
 
-1. Take a tool that the community maintains, first from treefmt-nix, git-hooks
-   or devenv. Write your own only when there is none, in Rust, inline, with
-   `pkgs.writers.writeRustBin`.
-2. Formatters must agree with each other. Pedantix runs before nixfmt. Run
-   `nix fmt` twice: the second run must change nothing.
-3. No excluded files to hide a formatter's problem. Fix the formatter or drop
-   it.
-4. Never let a formatter reorder the keys of an encrypted file. sops signs the
-   order, and the file can't be opened any more. A plain change of indentation
-   is safe.
-5. Keep exported names. Removing or renaming a profile breaks its users, so
-   search them first.
-6. Do not bring back a tool that was removed on purpose, such as air. Read
-   `git log -S<name>` before adding one.
-7. Update `README.md` when the list of profiles changes.
+- Search who uses what you change: names in `devenvModules` and `homeModules`
+  are used by other repositories.
+- Read `git log -S<name>` before you add a tool. Some, such as air, were
+  removed on purpose and must not come back.
+- For a new profile, copy the closest existing one.
 
-## Steps
+## 3. Edit
 
-1. Edit, then `nix fmt` and
-   `nix flake check --accept-flake-config --no-pure-eval`.
+- Take a tool that the community maintains, first from treefmt-nix, git-hooks
+  or devenv. Write your own only when there is none, in Rust, inline, with
+  `pkgs.writers.writeRustBin`.
+- Keep a tool's defaults, except a line width of 80.
+- Exclude no files to hide a formatter's problem. Fix the formatter or drop it.
+- Never let a formatter reorder the keys of an encrypted file. sops signs the
+  order, and the file can't be opened any more. A change of indentation is
+  safe.
+- A new profile needs three edits: its file, `devenvModules` in `flake.nix`,
+  and the list in `README.md`.
 
-2. `nix flake show --all-systems` must work. When it fails, CI silently skips
-   the Nix checks and looks green.
+## 4. Check
 
-3. Try it on a real repository before the PR. In a clone of it:
+```bash
+nix fmt && nix fmt && git status --short
+nix flake show --all-systems --accept-flake-config
+nix flake check --accept-flake-config --no-pure-eval
+```
 
-   ```bash
-   nix fmt --accept-flake-config --override-input devlib path:/path/to/devlib
-   git diff --stat
-   ```
+- The second `nix fmt` must change nothing: formatters must agree.
+- When `nix flake show` fails, CI silently skips the Nix checks and looks
+  green.
 
-   Use at least one Nix repository and `manifests`. Write the number of changed
-   files in the PR.
+Then try it on a real repository. In a clone of `manifests` and of one Nix
+repository:
 
-4. When formatting of YAML or dotenv files changes, encrypt a test file with a
-   throwaway age key, format it, and decrypt it again.
+```bash
+nix fmt --accept-flake-config --override-input devlib path:/path/to/devlib
+git diff --stat
+```
 
-## Bring it to the other repositories
+When formatting of YAML or dotenv files changes, encrypt a test file with a
+throwaway age key, format it, and decrypt it again.
 
-One PR per repository, two commits:
+## 5. Say what it affects
 
-1. `nix flake update devlib` with title `Update devlib`.
+Write in the PR which repositories the change reaches and how many files their
+next `nix fmt` changes.
+
+## 6. Ask first
+
+- Merge a PR.
+- A new formatter or formatting rule that nobody asked for.
+- A change of the sops integration.
+- Removing or renaming an exported profile.
+
+## 7. Finish
+
+Bring it to the other repositories, one PR each, with two commits:
+
+1. `nix flake update devlib`, with title `Update devlib`.
 2. `nix fmt`, alone, with title `Reformat with the new devlib`.
 
 A reformat must change no result. For Nix, compare the `drvPath` of every host
 before and after. For Kubernetes, compare the rendered output. Do `machines`
 last and after its open PRs, because a reformat conflicts with all of them.
 
+Then write down what you learned, in this file.
+
 ## Pitfalls
 
-- An environment variable such as `SOPS_CONFIG` exists only inside the dev
-  shell. Without it, sops uses no rules or the wrong ones.
-- A new file is invisible to a flake until `git add -N <file>`.
-- `nix fmt` reports "formatting failures detected" also for a check that only
-  reads, such as the Markdown linter. Scroll up to the real message.
-- Commit hooks are installed when you enter the shell. After raising devlib,
-  enter it again.
-
-## Ask first
-
-A new formatter or a new formatting rule, a change of the sops integration, and
-any merge.
+- **`SOPS_CONFIG` exists only inside the dev shell.** Without it, sops uses no
+  rules or the wrong ones.
+- **A new file is invisible to a flake** until `git add -N <file>`.
+- **"formatting failures detected" can come from a check that only reads**,
+  such as the Markdown linter. Scroll up to the real message.
+- **Commit hooks are installed when you enter the shell.** After raising
+  devlib, enter it again.
+- **Pedantix runs before nixfmt.** Another order makes them undo each other.
 
 ## Verification
 
