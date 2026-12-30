@@ -11,6 +11,21 @@ developer experience using `devenv`, `git-hooks`, and `treefmt`.
 - `modules/` — Nix module definitions (devenv profiles, home-manager modules)
 - `README.md` — Documentation and quick start guide
 
+## Skills
+
+Procedures live in `.agents/skills/<name>/SKILL.md`. Before any change, read
+`.agents/skills/devlib-change/SKILL.md`. It says which other skill to read, what
+to check, and what to ask first. Open the files yourself when your tool does
+not list them.
+
+The last word of a name says what the skill is for: `change` is the start of
+every change, `authoring` writes or edits something, `migration` moves it,
+`rollout` delivers it, and `recovery` repairs it.
+
+Workflows that are the same in every repository, such as commits, pull requests
+and reviews, live in `shikanime-labs/skills`. A lesson about this repository
+goes into the matching skill here, in the same pull request.
+
 ## Commit Style
 
 - Plain-text capitalized title, no conventional-commit prefix
@@ -25,10 +40,10 @@ developer experience using `devenv`, `git-hooks`, and `treefmt`.
 
 ## Protect `main`
 
-- Require 1 approving review
-- Require linear history (no merge commits)
-- Require signed commits
-- Squash+rebase merge only
+- Pull request, green checks and the merge queue; no approval needed
+- Linear history (no merge commits)
+- Signed commits
+- Squash merge only
 
 _Licensed under Apache-2.0. Test modules with `nix flake check` before
 submitting. Maintain backward compatibility with existing consumer flakes_
