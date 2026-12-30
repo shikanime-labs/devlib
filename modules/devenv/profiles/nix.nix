@@ -1,5 +1,21 @@
 { pkgs, ... }:
 
+let
+  tomlFormat = pkgs.formats.toml { };
+
+  pedantixConfigFile = tomlFormat.generate "pedantix.toml" {
+    args.last = [ "..." ];
+    attrs = {
+      blank-lines = 0;
+      blank-lines-mode = "all";
+      first = [ "imports" ];
+      flatten = true;
+      merge = true;
+    };
+    formatter = "off";
+    inherits.sort = true;
+  };
+in
 {
   imports = [ ./base.nix ];
   git-hooks.hooks.flake-checker.enable = true;
@@ -37,9 +53,14 @@
         '';
         includes = [ "*.nix" ];
       };
-      nix-structure = {
-        command = pkgs.callPackage ../../../pkgs/nix-structure/package.nix { };
+      pedantix = {
+        command = pkgs.pedantix;
         includes = [ "*.nix" ];
+        options = [
+          "--config"
+          (toString pedantixConfigFile)
+        ];
+        priority = -1;
       };
     };
   };

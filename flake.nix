@@ -108,16 +108,13 @@
           };
         };
         perSystem = { config, pkgs, ... }: {
-          checks = { inherit (config.packages) gitlint-shikanime nix-structure; };
+          checks.gitlint-shikanime = config.packages.gitlint-shikanime;
           devenv.shells.default.imports = [
             self.devenvModules.git
             self.devenvModules.nix
             self.devenvModules.shell
           ];
-          packages = {
-            gitlint-shikanime = pkgs.callPackage ./pkgs/gitlint-shikanime/package.nix { };
-            nix-structure = pkgs.callPackage ./pkgs/nix-structure/package.nix { };
-          };
+          packages.gitlint-shikanime = pkgs.callPackage ./pkgs/gitlint-shikanime/package.nix { };
         };
         systems = [
           "x86_64-linux"
