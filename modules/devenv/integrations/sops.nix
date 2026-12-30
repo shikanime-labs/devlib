@@ -15,9 +15,9 @@ let
   mkIndentOption =
     store:
     mkOption {
-      type = types.int;
       default = 2;
       description = "Indentation of the ${store} files SOPS writes, equal to the formatter's";
+      type = types.int;
     };
 in
 {
@@ -45,7 +45,9 @@ in
   };
 
   config = mkIf cfg.enable {
-    env.SOPS_CONFIG = yamlFormat.generate "sops.yaml" cfg.settings;
+    env = mkIf (cfg.settings ? creation_rules || cfg.settings ? destination_rules) {
+      SOPS_CONFIG = yamlFormat.generate "sops.yaml" cfg.settings;
+    };
 
     packages = [ cfg.package ];
   };
