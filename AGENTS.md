@@ -62,7 +62,7 @@ and then it can reformat or break all of them.
 | how a shell becomes formatters and checks | `modules/flake/default.nix` |
 | what other repositories can import | `flake.nix` |
 
-A new profile needs three edits: its file, `devenvModules` in `flake.nix`, and the
+A new profile also needs an entry in `devenvModules` in `flake.nix` and in the
 list in `README.md`.
 
 ## Check
