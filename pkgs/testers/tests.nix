@@ -24,4 +24,14 @@ in
       src = ./playwright/tests;
     }
   );
+  testers-vitest = testers.vitest {
+    src = ./vitest/tests;
+    vitestFlags = [ "--testNamePattern=^(?!.*@broken)" ];
+  };
+  testers-vitest-rejects = rejects "1 failed" (
+    testers.vitest {
+      src = ./vitest/tests;
+      vitestFlags = [ "--testNamePattern=@broken" ];
+    }
+  );
 }

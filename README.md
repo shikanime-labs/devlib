@@ -16,7 +16,7 @@ This flake exports:
 - `homeModule` and `homeModules.<name>`: Home Manager modules for tooling and
   shell config
 - `legacyPackages.<system>.testers`: functions that return flake checks, such as
-  Kubeconform and Playwright
+  Kubeconform, Playwright and Vitest
 - `flakeModule`: a flake-parts module that can expose `treefmt` and `pre-commit`
   from a chosen `devenv.shell`
 
@@ -217,6 +217,7 @@ in {
   checks = {
     kubeconform = testers.kubeconform { src = ./.; };
     playwright = testers.playwright { src = ./.; };
+    vitest = testers.vitest { src = ./.; };
   };
 };
 ```
@@ -264,6 +265,17 @@ testers.playwright {
   testRoot = "apps/docs";
 }
 ```
+
+### `testers.vitest`
+
+Runs `vitest run` in a pnpm project, with the dependencies that its
+`pnpm-lock.yaml` names. The lock file holds their hashes, so there is none to
+update when a dependency changes. Install scripts don't run. Other arguments go
+to `mkDerivation`.
+
+- `pnpm`: the release of pnpm, such as `pkgs.pnpm_10`. Defaults to the newest.
+- `testRoot`: folder of the Vitest configuration, for a monorepo.
+- `vitestFlags`: arguments of `vitest run`.
 
 ## Home Manager
 
