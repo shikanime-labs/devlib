@@ -72,5 +72,5 @@ jobs:
       - uses: shikanime-labs/actions/release@07bbb0110c87a969e68342f6696ae98a2106219b # v10.1.0
         with:
           github-token: ${{ steps.createGithubAppToken.outputs.token }}
-          ref: ${{ github.ref_name || github.event.inputs.ref_name }}
+          ref: ${{ github.event.inputs.ref_name || github.ref_name }}
           repo: ${{ github.repository }}
